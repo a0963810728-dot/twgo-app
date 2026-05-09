@@ -4,6 +4,24 @@ import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { useAuth, UserRole } from '../context/AuthContext';
 
+// =============================================================================
+// Google Login flow status (2026-05-09)
+// -----------------------------------------------------------------------------
+// PATH A — Expo Go via expo-auth-session proxy: ACTIVE (this file)
+//   · Works for Expo Go testing only. Known to be unreliable around proxy
+//     callback redirect ("Something went wrong trying to finish signing in").
+//   · responseType is forced to `code` by the library; idToken extraction
+//     can fail silently.
+//
+// PATH B — Native via @react-native-google-signin (EAS dev/prod build): READY
+//   · Helper at src/services/googleNativeAuth.ts — NOT yet wired here.
+//   · Will replace PATH A's onPress when running in dev build.
+//   · See NATIVE_GOOGLE_LOGIN_WIRING_PLAN.md for the planned diff.
+//
+// Diagnostic logs ([google][diag] and [google][diag2]) below are kept for
+// PATH A debugging and will be dropped after PATH B proves stable.
+// =============================================================================
+
 WebBrowser.maybeCompleteAuthSession();
 const GOOGLE_WEB_CLIENT_ID = '380207229600-ppgnr46m1a41ltli43vjsctf6hdrj8fv.apps.googleusercontent.com';
 
@@ -18,6 +36,7 @@ export default function LoginScreen({ navigation }: any) {
   const [googleRequest, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
     clientId: GOOGLE_WEB_CLIENT_ID,
     scopes: ['openid', 'profile', 'email'],
+    redirectUri: 'https://auth.expo.io/@a0963810728-dot/uber-passenger-app',
   });
 
   const navigateByRole = (role: UserRole) => {
@@ -30,12 +49,37 @@ export default function LoginScreen({ navigation }: any) {
     }
   }, [currentUser, isAuthReady, navigation]);
 
+  // [PATH A diag] One-shot dump of the Expo Go AuthRequest. Helps confirm the
+  // Expo proxy redirectUri is being honoured. Safe to remove after PATH B ships.
+  useEffect(() => {
+    if (!googleRequest) return;
+    console.log('[google][diag] clientId=', GOOGLE_WEB_CLIENT_ID);
+    console.log('[google][diag] redirectUri=', googleRequest.redirectUri);
+    console.log('[google][diag] scopes=', googleRequest.scopes);
+    console.log('[google][diag] responseType=', googleRequest.responseType);
+  }, [googleRequest]);
+
+  // [PATH A diag] Inspect what the Expo proxy returned. Logs only structural
+  // info (types, keys, lengths) — never raw token values. See PATH B for the
+  // native replacement that won't need this round-trip.
   useEffect(() => {
     if (!googleResponse) return;
+
+    const respAny = googleResponse as any;
+    console.log('[google][diag2] response.type=', googleResponse.type);
+    console.log('[google][diag2] params keys=', Object.keys(respAny.params || {}));
+    console.log('[google][diag2] hasAuthentication=', !!respAny.authentication);
+    if (respAny.authentication) {
+      console.log('[google][diag2] authentication keys=', Object.keys(respAny.authentication));
+    }
+    if (respAny.error) {
+      console.log('[google][diag2] error message=', respAny.error?.message);
+    }
 
     if (googleResponse.type === 'success') {
       const idToken = (googleResponse.params as any)?.id_token
         ?? (googleResponse as any).authentication?.idToken;
+      console.log('[google][diag2] idToken present?=', !!idToken, ' len=', idToken?.length ?? 0);
       if (!idToken) {
         setError('Google 未回傳 idToken — 請看 console');
         return;

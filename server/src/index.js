@@ -22,11 +22,20 @@ const TOKEN_TTL = '12h';
 const GOOGLE_WEB_CLIENT_ID = process.env.GOOGLE_WEB_CLIENT_ID
   || '380207229600-ppgnr46m1a41ltli43vjsctf6hdrj8fv.apps.googleusercontent.com';
 
+// Multi-client audience list for verifyIdToken. Sources, in priority:
+//   1. GOOGLE_AUDIENCES env (comma-separated) — production / multi-platform
+//   2. fallback to [GOOGLE_WEB_CLIENT_ID] — original single-audience behaviour
+const GOOGLE_AUDIENCES = (() => {
+  const raw = process.env.GOOGLE_AUDIENCES?.trim();
+  if (raw) return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  return [GOOGLE_WEB_CLIENT_ID];
+})();
+
 const googleClient = new OAuth2Client();
 async function verifyGoogleIdToken(idToken) {
   const ticket = await googleClient.verifyIdToken({
     idToken,
-    audience: [GOOGLE_WEB_CLIENT_ID],
+    audience: GOOGLE_AUDIENCES,
   });
   return ticket.getPayload();
 }
