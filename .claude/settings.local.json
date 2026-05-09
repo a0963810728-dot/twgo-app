@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '{print $2}')",
+      "Bash(node *)",
+      "Bash(curl *)",
+      "Bash(npx expo *)",
+      "Skill(update-config)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //PID 23380)",
+      "Bash(echo \"TSC=$?\")",
+      "Bash(awk '{print $5}')"
+    ]
+  }
+}

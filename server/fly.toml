@@ -1,0 +1,38 @@
+# Fly.io app config for TW-Go Backend.
+# Run `fly launch --no-deploy` once to claim a unique app name (it will rewrite
+# `app = "..."` below). Then `fly deploy`.
+
+app = "oldgame182-api"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[[mounts]]
+  source = "twgo_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/api/health"
+
+[env]
+  NODE_ENV = "production"
+  TWGO_DB_PATH = "/data/twgo.db"
+  PORT = "4000"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256

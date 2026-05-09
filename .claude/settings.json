@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tasklist *)",
+      "Bash(where *)",
+      "Bash(npm)",
+      "Bash(npm *)",
+      "Bash(npx)",
+      "Bash(npx *)",
+      "Bash(node)",
+      "Bash(node *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(tsc)",
+      "Bash(tsc *)",
+      "Bash(expo)",
+      "Bash(expo *)",
+      "Bash(curl localhost*)",
+      "Bash(curl http://localhost*)",
+      "Bash(curl https://localhost*)",
+      "Bash(curl 127.0.0.1*)",
+      "Bash(curl http://127.0.0.1*)",
+      "Bash(dir)",
+      "Bash(dir *)",
+      "Bash(ls)",
+      "Bash(ls *)"
+    ],
+    "ask": [
+      "Bash(rm)",
+      "Bash(rm *)",
+      "Bash(del)",
+      "Bash(del *)",
+      "Bash(git reset)",
+      "Bash(git reset *)",
+      "Bash(git clean)",
+      "Bash(git clean *)",
+      "Bash(mv)",
+      "Bash(mv *)"
+    ]
+  }
+}
